@@ -1,0 +1,37 @@
+# ─── Dependencies ──────────────────────
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+
+# ─── Environment ───────────────────────
+.env
+.env.local
+.env.production.local
+.env.development.local
+
+# ─── Next.js ───────────────────────────
+frontend/.next/
+frontend/out/
+
+# ─── IDE ───────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ─── OS ────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── Build ─────────────────────────────
+dist/
+build/
+*.egg-info/
+
+# ─── Misc ──────────────────────────────
+*.log
+npm-debug.log*
