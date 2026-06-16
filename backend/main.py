@@ -30,10 +30,21 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ─── Rate Limiting ───────────────────────────────────────────────────
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
+from utils.rate_limit import limiter
+from fastapi import Request
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_middleware(SlowAPIMiddleware)
 
 # ─── Health Check ──────────────────────────────────────────────────
 @app.get("/health")
-async def health_check():
+@limiter.exempt
+def health_check():
     """Health check endpoint for deployment monitoring."""
     return {
         "status": "ok",
@@ -41,8 +52,6 @@ async def health_check():
         "service": "awwtist-api",
     }
 
-
 # ─── Route Registration ───────────────────────────────────────────
-# Routes will be registered here in Phase 3
-# from routes.generate import router as generate_router
-# app.include_router(generate_router)
+from routes import generate
+app.include_router(generate.router, prefix="/api")

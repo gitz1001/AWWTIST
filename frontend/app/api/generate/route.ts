@@ -8,9 +8,9 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
 
-    const backendUrl = process.env.BACKEND_URL || "http://localhost:8000";
+    const backendUrl = process.env.BACKEND_URL || "http://127.0.0.1:8000";
 
-    const res = await fetch(`${backendUrl}/generate`, {
+    const res = await fetch(`${backendUrl}/api/generate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

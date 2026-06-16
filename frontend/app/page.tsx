@@ -60,34 +60,44 @@ export default function Home() {
     setStatus("uploading");
     setError(null);
 
-    // MOCK API CALL FLOW
-    setTimeout(() => {
+    try {
       setStatus("generating");
       
-      setTimeout(() => {
-        // Mock success
-        const selectedStyleConfig = ART_STYLES.find(s => s.id === selectedStyleId);
-        const mockResult: GenerationResult = {
-          result_url: selectedStyleConfig?.previewUrl || "", // Use the preview as mock result
-          style_id: selectedStyleId,
-          seed_used: Math.floor(Math.random() * 1000000000),
-          model_used: "mock-model-v1",
-          generation_time_ms: Math.floor(Math.random() * 5000) + 15000, // 15-20s
-          originalPreview: imageObjectUrl!,
-          timestamp: Date.now(),
-        };
+      const { generateArt } = await import("@/lib/api");
+      const result = await generateArt({
+        image: imageBase64,
+        style_id: selectedStyleId,
+      });
 
-        setCurrentResult(mockResult);
-        setStatus("done");
-        
-        // Add to history
-        setHistory((prev) => {
-          const newHistory = [mockResult, ...prev];
-          return newHistory.slice(0, GALLERY_MAX_ITEMS);
-        });
+      if (result.status === "error") {
+        throw new Error(result.error || "Generation failed");
+      }
 
-      }, 3000); // Wait 3s to simulate generation
-    }, 1000); // Wait 1s to simulate upload
+      // Merge frontend specific data
+      const finalResult: GenerationResult = {
+        result_url: result.result_url!,
+        style_id: selectedStyleId,
+        seed_used: result.seed_used || 0,
+        model_used: result.model_used || "unknown",
+        generation_time_ms: result.generation_time_ms || 0,
+        originalPreview: imageObjectUrl!,
+        timestamp: Date.now(),
+      };
+
+      setCurrentResult(finalResult);
+      setStatus("done");
+      
+      // Add to history
+      setHistory((prev) => {
+        const newHistory = [finalResult, ...prev];
+        return newHistory.slice(0, GALLERY_MAX_ITEMS);
+      });
+
+    } catch (err: any) {
+      console.error("Generation error:", err);
+      setError(err.response?.data?.message || err.message || "Failed to connect to the generator service. Please try again.");
+      setStatus("error");
+    }
   };
 
   const handleRegenerate = () => {
